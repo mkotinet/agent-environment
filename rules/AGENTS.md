@@ -292,3 +292,18 @@
   * 모바일 인터랙션 요소(버튼, 탭, 체크박스 등)는 최소 **44px × 44px** 이상의 터치 타깃(`min-height: 44px; min-width: 44px;`)과 충분한 간격을 확보하여 터치 오작동을 방지합니다.
   * 모바일 브라우저의 가변 주소창 및 하단 툴바에 대응하기 위해 단순 `vh` 대신 **`100dvh` / `calc(100dvh - 120px)`**와 `env(safe-area-inset-*)` 환경 변수를 필수 지정합니다.
 
+---
+
+## 20. 신규 앱 설치·배포 시 단민 앱 포털 (`apps.danminlove.com`) 필수 자동 등록 및 양방향 동기화 원칙 (Mandatory App Portal Registration & Dual Sync)
+신규 웹 애플리케이션, API, 데몬, 인프라 컨테이너를 Synology NAS(DS1019+ / DS920+) Portainer 또는 외부 호스팅에 설치·배포하고 서브도메인(NPM + 공인 SSL) 연결을 완료한 직후에는, 사용자가 수동으로 북마크나 포털에 추가할 필요 없이 **단민 앱 포털([https://apps.danminlove.com](https://apps.danminlove.com), `danmin-apps`)에 즉시 자동 등록 및 실시간 헬스체크 검증까지 원스톱으로 완결**합니다:
+
+* **1) 라이브 포털 API 실시간 등록 및 헬스체크 검증 의무화**:
+  * 신규 앱 배포 및 공인 SSL 검증(원칙 3)이 완료되면, 즉시 `https://apps.danminlove.com/api/auth/login`(`mvkotinet` 최고관리자)으로 인증한 뒤 `POST https://apps.danminlove.com/api/apps` (이미 존재 시 `PUT /api/apps/<id>`)로 신규 앱 카드를 라이브 DB(`/app/data/apps.json`)에 등록합니다.
+  * 필수 메타데이터: 고유 `id`, 한글 앱명(`name`), 영문 부제(`subtitle`), 핵심 설명(`description`), 아이콘(`icon`), 대상 NAS(`DS1019+` / `DS920+`), 그룹(`custom` / `infra`), 8대 표준 카테고리(`엔지니어링`, `가족·생활`, `학습·법률`, `포털·정보·API`, `파일·미디어·다운로드`, `자동화·모니터링`, `네트워크·보안·프록시`, `NAS 관리·개발`), 공인 HTTPS `url`, LAN 고속 프로브용 `internalHost`·`internalPort`·`healthPath`, Portainer `stackId`, `github` 저장소 링크, `tags`, `order`.
+  * 등록 직후 `GET https://apps.danminlove.com/api/status?force=1`를 호출하여 신규 앱이 **`online` (HTTP 200)** 상태로 정상 탐지되고 포털 내 실제 장애 앱이 0건임을 증거 기반으로 확인합니다.
+* **2) `danmin-apps` 시드 파일(`apps.seed.json`)·PWA 버전·문서·GitHub 양방향 영구 동기화**:
+  * 라이브 컨테이너 볼륨(`/app/data/apps.json`)과 GitHub 소스가 어긋나지 않도록 `/Users/kotinet/Documents/danmin-apps`의 `data/apps.seed.json`에도 동일한 항목을 즉시 반영합니다.
+  * `version.json`, `public/index.html`, `public/static/app.js`, `public/sw.js`, `tests/server.test.js`의 버전을 일관되게 갱신하고(PWA 버전 불일치 리로드 루프 방지), `기술레포트.md` 및 `제작히스토리.md`를 업데이트한 뒤 `node --test tests/server.test.js` 전수 통과 및 `mkotinet/danmin-apps` GitHub 푸시·컨테이너 재기동까지 일괄 완료합니다.
+* **3) 앱 삭제·중지·포트 변경 시 포털 동기화 동시 수행**:
+  * 기존 앱을 삭제하거나 포트/도메인을 변경할 때도 포털 API(`PUT`/`DELETE`)와 `danmin-apps/data/apps.seed.json`을 즉시 동기화하여 유령 카드나 거짓 오프라인 경고가 잔존하지 않도록 유지합니다.
+
