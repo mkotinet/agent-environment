@@ -1,6 +1,6 @@
 # Google Antigravity & AI Agent 전역 스킬 및 MCP 종합 가이드 (`SKILLS.md`)
 
-본 문서는 Google Antigravity를 비롯한 AI 에이전트 환경에 연동된 **전체 5개 MCP 서버**와 **203개 에이전트 스킬**의 전체 카탈로그 및 8단계 순차 적용 파이프라인 종합 레퍼런스입니다.
+본 문서는 Google Antigravity를 비롯한 AI 에이전트 환경에 연동된 **전체 5개 MCP 서버**와 **204개 에이전트 스킬**의 전체 카탈로그 및 8단계 순차 적용 파이프라인 종합 레퍼런스입니다.
 
 ---
 
@@ -48,7 +48,7 @@
 
 ---
 
-## 📚 2. 전체 에이전트 스킬 카탈로그 (총 202종)
+## 📚 2. 전체 에이전트 스킬 카탈로그 (총 204종)
 
 ### 1. 코딩 행동 강령 (Karpathy Guidelines, 1종)
 *출처: `szkocot/andrej-karpathy-skills` (`karpathy-guidelines`)*
@@ -363,10 +363,20 @@ Microsoft MarkItDown과 복잡한 엑셀(다중 시트, 스마트 병합 셀 해
 
 ---
 
+### 13. 브라우저 자동화 및 웹 QA (Ego Lite / ego-browser, 1종)
+*출처: `citrolabs/ego-lite`*
+
+| 스킬명 | 설명 | CLI 단축 명령어 |
+| :--- | :--- | :--- |
+| **`ego-browser`** | 사용자와 에이전트가 전용 `TaskSpace`로 격리 협업하는 Chromium 기반 브라우저 자동화·웹 QA·실제 로그인 세션 연동 스킬 (`snapshot`, `evaluate`, `cdp`, `handOff`, `finish`). | `ego-browser skill` / `ego-browser nodejs` |
+
+---
+
 ## 🛠️ 작업 상황별 권장 스킬 워크플로우
 
 | 작업 시나리오 | 최적의 권장 스킬 순서 |
 | :--- | :--- |
+| **웹 브라우저 자동화 · 실서버 QA · E2E 테스트** | `ego-browser` (`ego-browser skill` ➔ `ego-browser nodejs` TaskSpace 기반 자동화·스냅샷 검증 ➔ `task.finish()`) |
 | **엑셀 및 비정형 문서 마크다운 분석** | `markitdown-excel` (다중 시트·병합셀·수식·조건부서식 전처리) ➔ LLM 구조적 데이터 분석 |
 | :--- | :--- |
 | **신규 웹 UI / 기능 개발** | `karpathy-guidelines` (사전 사고 & 단순함) ➔ `agentmemory` (기억 회상) ➔ `modern-web-guidance` ➔ `brainstorming` ➔ `public-apis` ➔ `vercel-composition-patterns` & `impeccable` ➔ `writing-plans` ➔ `test-driven-development` ➔ `remember` (결정 기록) ➔ `verification-before-completion` |

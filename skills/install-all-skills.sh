@@ -94,6 +94,16 @@ EOF
   echo "    MarkItDown-Excel Pro 배포 완료!"
 fi
 
+# 10. Ego Lite (ego-browser 브라우저 자동화 및 웹 QA 스킬)
+echo ">> [10/10] Ego Lite (ego-browser 브라우저 자동화 스킬) 설치 중..."
+npx -y skills add citrolabs/ego-lite --skill ego-browser -g -y || true
+if ! command -v ego-browser &> /dev/null && [ "$(uname -s)" = "Darwin" ]; then
+  if [ -f "$HOME/.agents/skills/ego-browser/scripts/install.sh" ]; then
+    echo "    ego-browser CLI 미감지: macOS용 ego lite 앱 설치 스크립트를 확인하세요."
+    echo "    실행 예: sh \"$HOME/.agents/skills/ego-browser/scripts/install.sh\""
+  fi
+fi
+
 echo "=========================================================="
 echo "  [Agent Skills] 전역 스킬 설치 완료! 현재 설치 목록:"
 echo "=========================================================="

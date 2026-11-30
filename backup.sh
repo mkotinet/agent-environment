@@ -40,7 +40,7 @@ fi
 
 # 3. 설치된 스킬 목록 JSON 덤프
 echo ">> [3/5] 전역 설치 스킬 목록 갱신 중..."
-npx skills ls -g --json > "$SCRIPT_DIR/skills/installed-skills.json" 2>/dev/null || true
+npx -y skills ls -g --json > "$SCRIPT_DIR/skills/installed-skills.json" 2>/dev/null || true
 
 # 4. Git 변경점 확인 및 커밋/푸시
 echo ">> [4/5] Git 변경 상태 확인 중..."

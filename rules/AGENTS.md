@@ -155,6 +155,7 @@
 8. **8단계: `super-powers` (체계적 프로세스 및 무결성 검증)**
    * `brainstorming` 및 `writing-plans`로 선계획을 수립하고, `systematic-debugging` 및 `test-driven-development`로 구현합니다.
    * 최종 완료 전 `verification-before-completion`을 필수로 수행하여 실제 테스트 및 런타임 결과 증거를 확인한 후 작업을 마무리합니다.
+   * 웹 브라우저 동작 확인, UI·인증·E2E 플로우 검증, 실제 웹사이트 자동화가 필요한 경우 **원칙 21에 따라 `ego-browser` (`ego lite`)를 최우선 기본 브라우저 도구로 사용**하여 증거 기반 검증을 수행합니다.
 
 ---
 
@@ -306,4 +307,21 @@
   * `version.json`, `public/index.html`, `public/static/app.js`, `public/sw.js`, `tests/server.test.js`의 버전을 일관되게 갱신하고(PWA 버전 불일치 리로드 루프 방지), `기술레포트.md` 및 `제작히스토리.md`를 업데이트한 뒤 `node --test tests/server.test.js` 전수 통과 및 `mkotinet/danmin-apps` GitHub 푸시·컨테이너 재기동까지 일괄 완료합니다.
 * **3) 앱 삭제·중지·포트 변경 시 포털 동기화 동시 수행**:
   * 기존 앱을 삭제하거나 포트/도메인을 변경할 때도 포털 API(`PUT`/`DELETE`)와 `danmin-apps/data/apps.seed.json`을 즉시 동기화하여 유령 카드나 거짓 오프라인 경고가 잔존하지 않도록 유지합니다.
+
+---
+
+## 21. 브라우저 자동화·웹 QA·실제 세션 연동 시 Ego Lite (`ego-browser`) 최우선 표준화 원칙 (Ego Lite Browser-First Standard)
+웹사이트 열기, 로그인 세션 기반 조작, 폼 입력, 클릭, 스크린샷 캡처, 페이지 데이터 추출, 웹앱 UI/QA·버그 재현·E2E 검증 등 모든 브라우저 기반 작업 시에는 내장 브라우저나 별도 Playwright/임시 스크립트보다 **`citrolabs/ego-lite` 기반 `ego-browser` 스킬 및 런타임을 최우선 기본 브라우저로 사용**합니다:
+
+* **1) 작업 전 버전 동기화 가이드 선행 로드 (`ego-browser skill`)**:
+  * 모든 브라우저 자동화 작업 착수 전 반드시 `ego-browser skill`을 실행하여 현재 설치된 `ego lite` 버전에 일치하는 최신 사용 가이드를 읽고 준수합니다 (`[ego-browser:skill] end of guide` 종료 라인 확인, 출력 잘림 시 임시 파일 저장 후 분할 열람).
+  * `ego-browser` 명령 미탐지 또는 `Unknown command: skill` 발생 시 스킬 디렉토리의 `references/install.md` (`install-macos.md` / `install-windows.md`)를 참조해 설치/업그레이드를 안내하며, 쿠키·캐시·스토리지 초기화 전에는 반드시 `references/clearing-state.md`를 먼저 확인합니다.
+* **2) 전용 `TaskSpace` 격리 및 `ego-browser nodejs` 배치 실행 원칙**:
+  * 사용자의 일상 브라우징 탭과 제어권을 가로채지 않도록 전용 `taskSpace()`에서 작업하며, 하나의 사용자 목표당 하나의 `TaskSpace`를 유지합니다 (`listTaskSpaces()`, `claimTaskSpace()`, `takeOverTaskSpace()`, `taskSpace()`).
+  * 다단계 조작(이동 ➔ 입력 ➔ 클릭 ➔ 상태 대기 `waitForURL()`/`waitForSelector()`/`waitForFunction()` ➔ 최종 `page.snapshot()`)은 `ego-browser nodejs` (샌드박스 heredoc 제한 시 `ego-browser nodejs -e`) 단일 스크립트 실행으로 묶어 왕복 지연과 토큰 소비를 최소화합니다.
+  * Playwright 비호환 메서드(`locator()`, `getByRole()`, `context()`, `expect()`, `route()`) 추측 호출을 금지하며, 문서화된 TaskSpace/Page/FileChooser/mouse/keyboard API만 사용합니다(미지원 동작은 `page.evaluate()` 또는 `page.cdp()` 활용).
+* **3) 최소 관찰 전략 (Semantic Snapshot 우선) 및 사용자 제어권 존중**:
+  * 일반 DOM 페이지에서는 `page.snapshot()`과 semantic/ref 선택자(`@21`, `loc=css:`, `loc=role:`, `loc=href:`)를 우선 사용하고, 캔버스·지도·리치 에디터 등 DOM 시맨틱이 부족한 시각 화면에만 `page.screenshot()` + `mouse`/`keyboard` 좌표를 사용합니다(불필요한 snapshot+screenshot 동시 중복 호출 지양).
+  * 미입력 로그인, CAPTCHA, 2FA, 권한 팝업 등 사용자의 직접 개입이 필요한 단계에서는 우회하지 않고 즉시 `await task.handOff()`를 호출한 뒤 사용자에게 안내합니다.
+  * 모든 브라우저 작업이 완료되면 별도의 최종 스크립트에서 `await task.finish({ keep: [] })` (결과 페이지를 브라우저에 남겨야 하는 예외적 경우에만 `keep: [...]`)를 호출하여 작업 공간을 안전하게 정리합니다.
 

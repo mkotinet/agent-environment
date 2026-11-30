@@ -1626,6 +1626,23 @@
     "status": "tracked"
   },
   {
+    "name": "ego-browser",
+    "path": "/Users/kotinet/.agents/skills/ego-browser",
+    "scope": "global",
+    "agents": [
+      "Antigravity",
+      "Claude Code",
+      "Codex",
+      "Gemini CLI",
+      "GitHub Copilot"
+    ],
+    "source": "citrolabs/ego-lite",
+    "sourceUrl": "https://github.com/citrolabs/ego-lite.git",
+    "sourceType": "github",
+    "renamedFrom": null,
+    "status": "tracked"
+  },
+  {
     "name": "find-skills",
     "path": "/Users/kotinet/.agents/skills/find-skills",
     "scope": "global",

@@ -34,7 +34,7 @@ agent-environment/
 
 ---
 
-## 🎯 14대 공통 운영 및 개발 지침 (Common Guidelines)
+## 🎯 21대 공통 운영 및 개발 지침 (Common Guidelines)
 
 본 지침은 Synology NAS 및 관련 모든 애플리케이션 개발, 운영, 배포 시 필수적으로 준수해야 하는 공통 원칙입니다:
 
@@ -72,6 +72,14 @@ agent-environment/
     - 하루퀴즈 표준 4단계 릴리스 파이프라인(버전 메타데이터 무캐시 서빙 ➔ 시작/복귀 시 버전 감지 `checkAppVersionUpdate` ➔ 무한루프 방지 캐시 소거 및 강제 갱신 `forcePageReload` ➔ 업데이트 보고 모달 `modalWhatsNew` 자동 팝업)을 필수로 구현하여 구버전 고착 방지 및 개선 내역 투명 전달.
 17. **모바일 팝업·바텀시트 하단 잘림 방지 및 뷰포트 반응형 보장 원칙 (Mobile Zero-Cut Modal & Viewport Responsive Standard)**:
     - 5대 모바일 뷰포트 대응 표준(동적 뷰포트 단위 `max-height: 90dvh` 및 `safe-area-inset-bottom`, 본문 `overflow-y: auto`, 하단 핵심 액션 버튼 `position: sticky; bottom: 0`, 핀 선택 시 `scrollIntoView` 자동 스크롤, 팝업 내 지도 캔버스 `clamp(180px, 30dvh, 260px)`)을 필수로 구현하여 모바일 화면 크기 및 브라우저 주소창에 관계없이 버튼 잘림 원천 차단.
+18. **오류 검증 기술자산 전용 마크다운(`트러블슈팅.md`) 누적 저장 및 개발·수정 시 최우선 사전 검토 원칙**:
+    - 개발/수정 착수 전 대상 프로젝트의 `트러블슈팅.md`를 1순위로 사전 검토하고, 신규 해결 오류를 5대 표준 템플릿(증상, RCA, 해결 패턴, 검증 증거, 체크리스트)으로 즉시 누적 기록.
+19. **모바일/PC 반응형 듀얼 최적화 및 뷰포트 공간 극대화 코드 구현 원칙**:
+    - 상단 메뉴바 접기/1행 요약바 전환, `100vw × 100vh` Zen 몰입형 전체화면(`Alt+F`), PC 와이드 그리드 & 단축키, 모바일 상세 필터 자동 접힘 및 하단 슬라이드업 바텀시트, `44px` 터치 타깃 및 `100dvh` 표준 적용.
+20. **신규 앱 설치·배포 시 단민 앱 포털 (`apps.danminlove.com`) 필수 자동 등록 및 양방향 동기화 원칙**:
+    - 신규 앱 배포 및 공인 SSL 검증 직후 `apps.danminlove.com` 라이브 API 등록, `/api/status?force=1` 헬스체크 확인 및 `danmin-apps/data/apps.seed.json` 양방향 동기화.
+21. **브라우저 자동화·웹 QA·실제 세션 연동 시 Ego Lite (`ego-browser`) 최우선 표준화 원칙**:
+    - 웹사이트 조작, 로그인 세션 연동, UI/QA·E2E 검증 시 `ego-browser skill` 선행 로드 후 전용 `TaskSpace` 격리 및 `ego-browser nodejs` 배치 실행, Semantic Snapshot 우선 관찰, `handOff()`/`finish()` 제어권을 표준 준수.
 
 ---
 
@@ -116,6 +124,8 @@ agent-environment/
 | **지식 그래프 아키텍처** | 1종 | `graphify` (AST 기반 코드베이스 지식 그래프 질의 및 분석) |
 | **Antigravity 빌트인 전용** | 14종 | `antigravity_guide`, `agy-customizations`, `automation`, `generative_ui`, `run-workflow`, `native_swarm`, `plugin` 등 |
 | **Google Workspace & Gmail** | 96종 | 공식 `gmail`, GWS 코어 CLI 43종, 업무 자동화 레시피 42종, 전문 페르소나 10종 |
+| **문서·엑셀 마크다운 변환** | 1종 | `markitdown-excel` (다중 시트, 병합 셀 전파, 수식 병기, 조건부 서식 뱃지화) |
+| **브라우저 자동화 & 웹 QA** | 1종 | `ego-browser` (`citrolabs/ego-lite` — TaskSpace 격리, `ego-browser nodejs`, 실제 세션 연동) |
 
 ---
 
@@ -141,10 +151,10 @@ bash setup.sh
 ```
 
 > **`setup.sh` 동작 과정**:
-> 1. `~/.gemini/config/GEMINI.md`, `~/Documents/GEMINI.md`, `~/Documents/AGENTS.md`에 최신 13대 지침 자동 배포
+> 1. `~/.gemini/config/GEMINI.md`, `~/Documents/GEMINI.md`, `~/Documents/AGENTS.md`에 최신 21대 지침 자동 배포
 > 2. `mcp/servers/`의 커스텀 Portainer MCP 서버를 `~/.gemini/mcp-servers/`에 배포하고 의존성 패키지 자동 설치
 > 3. 현재 사용자의 `$HOME` 디렉토리를 자동 감지하여 `~/.gemini/config/mcp_config.json` 템플릿 생성
-> 4. `npx skills`를 통해 50여 개 전역 스킬 및 `im-not-ai`, `graphify` 일괄 설치
+> 4. `npx skills`를 통해 전역 스킬(`ego-browser` 포함) 및 `im-not-ai`, `graphify`, `markitdown-excel` 일괄 설치
 
 ---
 
