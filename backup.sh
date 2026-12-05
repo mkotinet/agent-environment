@@ -5,12 +5,15 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 echo "=== [Agent Sync] 로컬 지침/스킬/MCP 최신 상태 백업 및 GitHub 푸시 시작 ==="
 
-# 1. 규칙 및 지침 파일 동기화
-echo ">> [1/5] 규칙 및 지침 파일 동기화 중..."
-cp "$HOME/Documents/GEMINI.md" "$SCRIPT_DIR/rules/GEMINI.md" 2>/dev/null || true
-cp "$HOME/Documents/GEMINI.md" "$HOME/.gemini/config/GEMINI.md" 2>/dev/null || true
-cp "$HOME/Documents/AGENTS.md" "$SCRIPT_DIR/rules/AGENTS.md" 2>/dev/null || true
-cp "$HOME/Documents/.agents/rules/graphify.md" "$SCRIPT_DIR/rules/graphify.md" 2>/dev/null || true
+# 1. 규칙 및 지침 파일 동기화 (단일 마스터 ~/.gemini/config/GEMINI.md 기준)
+echo ">> [1/5] 전역 코어 지침 및 심볼릭 링크 동기화 중..."
+MASTER_RULE="$HOME/.gemini/config/GEMINI.md"
+if [ -f "$MASTER_RULE" ]; then
+  cp "$MASTER_RULE" "$SCRIPT_DIR/rules/GEMINI.md"
+  cp "$MASTER_RULE" "$SCRIPT_DIR/rules/AGENTS.md"
+  rm -f "$HOME/Documents/GEMINI.md" "$HOME/Documents/.agents/rules/graphify.md"
+  ln -sfn "$MASTER_RULE" "$HOME/Documents/AGENTS.md" 2>/dev/null || true
+fi
 if [ -f "$HOME/Documents/스킬.md" ]; then
   cp "$HOME/Documents/스킬.md" "$SCRIPT_DIR/skills/SKILLS.md" 2>/dev/null || true
 fi
@@ -31,12 +34,14 @@ if [ -d "$HOME/.gemini/mcp-servers/portainer-ds920" ]; then
   cp "$HOME/.gemini/mcp-servers/portainer-ds920/package-lock.json" "$SCRIPT_DIR/mcp/servers/portainer-ds920/" 2>/dev/null || true
 fi
 
-# 2-1. 커스텀 에이전트 스킬(markitdown-excel 등) 소스 동기화
-if [ -d "$HOME/.agents/skills/markitdown-excel" ]; then
-  echo "    커스텀 스킬 markitdown-excel 동기화 중..."
-  mkdir -p "$SCRIPT_DIR/skills/markitdown-excel"
-  cp -r "$HOME/.agents/skills/markitdown-excel/"* "$SCRIPT_DIR/skills/markitdown-excel/" 2>/dev/null || true
-fi
+# 2-1. 커스텀 에이전트 스킬(markitdown-excel 및 온디맨드 지침 스킬 3종) 소스 동기화
+for CUSTOM_SKILL in markitdown-excel nas-npm-portal-deploy mobile-pwa-ui-standard quiz-gamification-rules; do
+  if [ -d "$HOME/.agents/skills/$CUSTOM_SKILL" ]; then
+    echo "    커스텀 스킬 $CUSTOM_SKILL 동기화 중..."
+    mkdir -p "$SCRIPT_DIR/skills/$CUSTOM_SKILL"
+    cp -r "$HOME/.agents/skills/$CUSTOM_SKILL/"* "$SCRIPT_DIR/skills/$CUSTOM_SKILL/" 2>/dev/null || true
+  fi
+done
 
 # 3. 설치된 스킬 목록 JSON 덤프
 echo ">> [3/5] 전역 설치 스킬 목록 갱신 중..."

@@ -125,9 +125,10 @@ agent-environment/
 | **한국어 AI 텍스트 자연화** | 6종 | `humanize-korean`, `humanize-kr`, `humanize-scan`, `im-not-ai`, `humanize`, `humanize-redo` |
 | **지식 그래프 아키텍처** | 1종 | `graphify` (AST 기반 코드베이스 지식 그래프 질의 및 분석) |
 | **Antigravity 빌트인 전용** | 14종 | `antigravity_guide`, `agy-customizations`, `automation`, `generative_ui`, `run-workflow`, `native_swarm`, `plugin` 등 |
-| **Google Workspace & Gmail** | 96종 | 공식 `gmail`, GWS 코어 CLI 43종, 업무 자동화 레시피 42종, 전문 페르소나 10종 |
+| **Google Workspace & Gmail** | 45종 | 공식 `gmail`, GWS 코어 CLI 44종 (`persona-*`/`recipe-*` 51종은 컨텍스트 예산 최적화를 위해 `skills_archived/` 격리 보관) |
 | **문서·엑셀 마크다운 변환** | 1종 | `markitdown-excel` (다중 시트, 병합 셀 전파, 수식 병기, 조건부 서식 뱃지화) |
 | **브라우저 자동화 & 웹 QA** | 1종 | `ego-browser` (`citrolabs/ego-lite` — TaskSpace 격리, `ego-browser nodejs`, 실제 세션 연동) |
+| **온디맨드 도메인 표준 스킬** | 3종 | `nas-npm-portal-deploy`(제3·20조), `mobile-pwa-ui-standard`(제5·15·16·17·19조), `quiz-gamification-rules`(제8·10조) |
 
 ---
 
@@ -153,10 +154,10 @@ bash setup.sh
 ```
 
 > **`setup.sh` 동작 과정**:
-> 1. `~/.gemini/config/GEMINI.md`, `~/Documents/GEMINI.md`, `~/Documents/AGENTS.md`에 최신 22대 지침 자동 배포
+> 1. `~/.gemini/config/GEMINI.md`에 경량 코어 지침(~6 KB, 절단 0%) 단일 배포 및 `~/Documents/AGENTS.md` 심볼릭 링크 통합 (중복 주입 원천 차단)
 > 2. `mcp/servers/`의 커스텀 Portainer MCP 서버를 `~/.gemini/mcp-servers/`에 배포하고 의존성 패키지 자동 설치
 > 3. 현재 사용자의 `$HOME` 디렉토리를 자동 감지하여 `~/.gemini/config/mcp_config.json` 템플릿 생성
-> 4. `npx skills`를 통해 전역 스킬(`ego-browser` 포함) 및 `im-not-ai`, `graphify`, `markitdown-excel` 일괄 설치
+> 4. `npx skills`를 통해 전역 스킬(`ego-browser` 포함) 및 `im-not-ai`, `graphify`, `markitdown-excel`, 온디맨드 도메인 스킬 3종 일괄 설치
 
 ---
 

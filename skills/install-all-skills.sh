@@ -95,7 +95,7 @@ EOF
 fi
 
 # 10. Ego Lite (ego-browser 브라우저 자동화 및 웹 QA 스킬)
-echo ">> [10/10] Ego Lite (ego-browser 브라우저 자동화 스킬) 설치 중..."
+echo ">> [10/11] Ego Lite (ego-browser 브라우저 자동화 스킬) 설치 중..."
 npx -y skills add citrolabs/ego-lite --skill ego-browser -g -y || true
 if ! command -v ego-browser &> /dev/null && [ "$(uname -s)" = "Darwin" ]; then
   if [ -f "$HOME/.agents/skills/ego-browser/scripts/install.sh" ]; then
@@ -103,6 +103,19 @@ if ! command -v ego-browser &> /dev/null && [ "$(uname -s)" = "Darwin" ]; then
     echo "    실행 예: sh \"$HOME/.agents/skills/ego-browser/scripts/install.sh\""
   fi
 fi
+
+# 11. 온디맨드 도메인 표준 커스텀 스킬 3종 (NAS/SSL/포털, 모바일 PWA/UI, 퀴즈/게이미피케이션)
+echo ">> [11/11] 온디맨드 도메인 표준 커스텀 스킬 3종 배포 중..."
+SKILLS_REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+mkdir -p "$HOME/.agents/skills" "$HOME/.gemini/config/skills" "$HOME/.claude/skills"
+for DOMAIN_SKILL in nas-npm-portal-deploy mobile-pwa-ui-standard quiz-gamification-rules; do
+  if [ -d "$SKILLS_REPO_DIR/$DOMAIN_SKILL" ]; then
+    mkdir -p "$HOME/.agents/skills/$DOMAIN_SKILL"
+    cp -r "$SKILLS_REPO_DIR/$DOMAIN_SKILL/"* "$HOME/.agents/skills/$DOMAIN_SKILL/"
+    ln -sfn "../../../.agents/skills/$DOMAIN_SKILL" "$HOME/.gemini/config/skills/$DOMAIN_SKILL" 2>/dev/null || true
+    ln -sfn "../../.agents/skills/$DOMAIN_SKILL" "$HOME/.claude/skills/$DOMAIN_SKILL" 2>/dev/null || true
+  fi
+done
 
 echo "=========================================================="
 echo "  [Agent Skills] 전역 스킬 설치 완료! 현재 설치 목록:"
