@@ -34,7 +34,7 @@ agent-environment/
 
 ---
 
-## 🎯 21대 공통 운영 및 개발 지침 (Common Guidelines)
+## 🎯 22대 공통 운영 및 개발 지침 (Common Guidelines)
 
 본 지침은 Synology NAS 및 관련 모든 애플리케이션 개발, 운영, 배포 시 필수적으로 준수해야 하는 공통 원칙입니다:
 
@@ -80,6 +80,8 @@ agent-environment/
     - 신규 앱 배포 및 공인 SSL 검증 직후 `apps.danminlove.com` 라이브 API 등록, `/api/status?force=1` 헬스체크 확인 및 `danmin-apps/data/apps.seed.json` 양방향 동기화.
 21. **브라우저 자동화·웹 QA·실제 세션 연동 시 Ego Lite (`ego-browser`) 최우선 표준화 원칙**:
     - 웹사이트 조작, 로그인 세션 연동, UI/QA·E2E 검증 시 `ego-browser skill` 선행 로드 후 전용 `TaskSpace` 격리 및 `ego-browser nodejs` 배치 실행, Semantic Snapshot 우선 관찰, `handOff()`/`finish()` 제어권을 표준 준수.
+22. **Rust + Python 하이브리드 아키텍처 개발 표준화 원칙 (Rust Core & Python Logic/AI Hybrid Standard)**:
+    - 자동화·워크플로우·백엔드·AI 연동 서비스 개발 시 오케스트레이터·웹훅 수신부·상시 코어는 Rust(`tokio`/`axum`, 단일 바이너리)로, 사용자 정의 로직·동적 Code 노드·AI 노드는 Python(`uv`/`asyncio`/`FastAPI`)으로 역할 분리하고 명확한 경계 계약과 중앙 장애 격리를 적용.
 
 ---
 
@@ -151,7 +153,7 @@ bash setup.sh
 ```
 
 > **`setup.sh` 동작 과정**:
-> 1. `~/.gemini/config/GEMINI.md`, `~/Documents/GEMINI.md`, `~/Documents/AGENTS.md`에 최신 21대 지침 자동 배포
+> 1. `~/.gemini/config/GEMINI.md`, `~/Documents/GEMINI.md`, `~/Documents/AGENTS.md`에 최신 22대 지침 자동 배포
 > 2. `mcp/servers/`의 커스텀 Portainer MCP 서버를 `~/.gemini/mcp-servers/`에 배포하고 의존성 패키지 자동 설치
 > 3. 현재 사용자의 `$HOME` 디렉토리를 자동 감지하여 `~/.gemini/config/mcp_config.json` 템플릿 생성
 > 4. `npx skills`를 통해 전역 스킬(`ego-browser` 포함) 및 `im-not-ai`, `graphify`, `markitdown-excel` 일괄 설치
