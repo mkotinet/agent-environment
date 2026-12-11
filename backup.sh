@@ -5,14 +5,18 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 echo "=== [Agent Sync] 로컬 지침/스킬/MCP 최신 상태 백업 및 GitHub 푸시 시작 ==="
 
-# 1. 규칙 및 지침 파일 동기화 (단일 마스터 ~/.gemini/config/GEMINI.md 기준)
-echo ">> [1/5] 전역 코어 지침 및 심볼릭 링크 동기화 중..."
+# 1. 규칙 및 지침 파일 동기화 (단일 마스터 ~/.gemini/config/GEMINI.md 기준 + AGENTS.md 1줄 포인터 유지)
+echo ">> [1/5] 전역 코어 지침 및 AGENTS.md 포인터 동기화 중..."
 MASTER_RULE="$HOME/.gemini/config/GEMINI.md"
 if [ -f "$MASTER_RULE" ]; then
   cp "$MASTER_RULE" "$SCRIPT_DIR/rules/GEMINI.md"
   cp "$MASTER_RULE" "$SCRIPT_DIR/rules/AGENTS.md"
-  rm -f "$HOME/Documents/GEMINI.md" "$HOME/Documents/.agents/rules/graphify.md"
-  ln -sfn "$MASTER_RULE" "$HOME/Documents/AGENTS.md" 2>/dev/null || true
+  rm -f "$HOME/Documents/GEMINI.md" "$HOME/Documents/.agents/rules/graphify.md" "$HOME/Documents/AGENTS.md"
+  cat << 'EOF' > "$HOME/Documents/AGENTS.md"
+# Global Agent Core Guidelines
+
+Follow the master rules at `~/.gemini/config/GEMINI.md`.
+EOF
 fi
 if [ -f "$HOME/Documents/스킬.md" ]; then
   cp "$HOME/Documents/스킬.md" "$SCRIPT_DIR/skills/SKILLS.md" 2>/dev/null || true
@@ -34,8 +38,8 @@ if [ -d "$HOME/.gemini/mcp-servers/portainer-ds920" ]; then
   cp "$HOME/.gemini/mcp-servers/portainer-ds920/package-lock.json" "$SCRIPT_DIR/mcp/servers/portainer-ds920/" 2>/dev/null || true
 fi
 
-# 2-1. 커스텀 에이전트 스킬(markitdown-excel 및 온디맨드 지침 스킬 3종) 소스 동기화
-for CUSTOM_SKILL in markitdown-excel nas-npm-portal-deploy mobile-pwa-ui-standard quiz-gamification-rules; do
+# 2-1. 커스텀/선별 에이전트 스킬(markitdown-excel, 온디맨드 지침 스킬 3종, ponytail 2종) 소스 동기화
+for CUSTOM_SKILL in markitdown-excel nas-npm-portal-deploy mobile-pwa-ui-standard quiz-gamification-rules ponytail ponytail-debt; do
   if [ -d "$HOME/.agents/skills/$CUSTOM_SKILL" ]; then
     echo "    커스텀 스킬 $CUSTOM_SKILL 동기화 중..."
     mkdir -p "$SCRIPT_DIR/skills/$CUSTOM_SKILL"

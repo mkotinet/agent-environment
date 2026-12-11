@@ -16,11 +16,15 @@ mkdir -p "$HOME/.gemini/mcp-servers"
 mkdir -p "$HOME/.agents/skills"
 mkdir -p "$HOME/Documents/.agents/rules"
 
-# 2. 규칙 파일 복원 (단일 원본 + 심볼릭 링크로 중복 주입 원천 차단)
-echo ">> [2/5] 전역 코어 지침 배포 및 AGENTS.md 심볼릭 링크 통합 중..."
+# 2. 규칙 파일 복원 (전역 단일 원본 + AGENTS.md 1줄 포인터로 Antigravity 2중 주입 차단)
+echo ">> [2/5] 전역 코어 지침 배포 및 AGENTS.md 포인터 구성 중..."
 cp "$SCRIPT_DIR/rules/GEMINI.md" "$HOME/.gemini/config/GEMINI.md"
-rm -f "$HOME/Documents/GEMINI.md" "$HOME/Documents/.agents/rules/graphify.md"
-ln -sfn "$HOME/.gemini/config/GEMINI.md" "$HOME/Documents/AGENTS.md" 2>/dev/null || true
+rm -f "$HOME/Documents/GEMINI.md" "$HOME/Documents/.agents/rules/graphify.md" "$HOME/Documents/AGENTS.md"
+cat << 'EOF' > "$HOME/Documents/AGENTS.md"
+# Global Agent Core Guidelines
+
+Follow the master rules at `~/.gemini/config/GEMINI.md`.
+EOF
 if [ -f "$SCRIPT_DIR/rules/ANTIGRAVITY.md" ]; then
   cp "$SCRIPT_DIR/rules/ANTIGRAVITY.md" "$HOME/.gemini/config/ANTIGRAVITY.md" 2>/dev/null || true
 fi

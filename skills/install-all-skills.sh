@@ -104,16 +104,32 @@ if ! command -v ego-browser &> /dev/null && [ "$(uname -s)" = "Darwin" ]; then
   fi
 fi
 
-# 11. 온디맨드 도메인 표준 커스텀 스킬 3종 (NAS/SSL/포털, 모바일 PWA/UI, 퀴즈/게이미피케이션)
-echo ">> [11/11] 온디맨드 도메인 표준 커스텀 스킬 3종 배포 중..."
+# 11. 온디맨드 도메인 표준 커스텀 스킬 3종 및 Ponytail 선별 스킬 2종 배포
+echo ">> [11/11] 온디맨드 도메인 표준(3종) 및 Ponytail 선별 스킬(2종) 배포 중..."
 SKILLS_REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 mkdir -p "$HOME/.agents/skills" "$HOME/.gemini/config/skills" "$HOME/.claude/skills"
-for DOMAIN_SKILL in nas-npm-portal-deploy mobile-pwa-ui-standard quiz-gamification-rules; do
+for DOMAIN_SKILL in nas-npm-portal-deploy mobile-pwa-ui-standard quiz-gamification-rules ponytail ponytail-debt; do
   if [ -d "$SKILLS_REPO_DIR/$DOMAIN_SKILL" ]; then
     mkdir -p "$HOME/.agents/skills/$DOMAIN_SKILL"
     cp -r "$SKILLS_REPO_DIR/$DOMAIN_SKILL/"* "$HOME/.agents/skills/$DOMAIN_SKILL/"
     ln -sfn "../../../.agents/skills/$DOMAIN_SKILL" "$HOME/.gemini/config/skills/$DOMAIN_SKILL" 2>/dev/null || true
     ln -sfn "../../.agents/skills/$DOMAIN_SKILL" "$HOME/.claude/skills/$DOMAIN_SKILL" 2>/dev/null || true
+  fi
+done
+
+# 12. Tier 1 컨텍스트 예산 최적화 (기여자 전용·중복 스킬 22종 무손실 격리)
+echo ">> [12/12] Tier 1 불필요·중복 스킬 22종 skills_archived/ 무손실 격리 중..."
+mkdir -p "$HOME/.gemini/config/skills_archived"
+for ARCHIVE_SKILL in \
+  project-coding-standards project-discipline-guides project-evals project-features \
+  project-guide-validation project-guides project-maintenance project-use-cases \
+  coherence-auditor dev-prompt-canary grader-replay nightly-eval-investigation \
+  public-apis \
+  agentmemory-agents agentmemory-architecture agentmemory-config agentmemory-hooks \
+  agentmemory-mcp-tools agentmemory-rest-api write-agentmemory-skill \
+  humanize-kr im-not-ai; do
+  if [ -e "$HOME/.gemini/config/skills/$ARCHIVE_SKILL" ] || [ -L "$HOME/.gemini/config/skills/$ARCHIVE_SKILL" ]; then
+    mv "$HOME/.gemini/config/skills/$ARCHIVE_SKILL" "$HOME/.gemini/config/skills_archived/$ARCHIVE_SKILL" 2>/dev/null || true
   fi
 done
 
