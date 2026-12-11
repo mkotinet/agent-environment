@@ -38,3 +38,4 @@ Synology NAS 및 모든 앱 개발·운영·배포 작업에 공통 적용되는
 - **퀴즈 선택지 셔플·게이미피케이션·과목별 랭킹** (원칙 8, 10) → `quiz-gamification-rules`.
 - **Excel/Word/PPT/PDF 문서 첨부 분석** (원칙 14) → `markitdown-excel` CLI/스킬로 선제 GFM 변환 후 분석(원시 대용량 읽기 금지).
 - **브라우저 자동화·웹 QA·로그인 세션 E2E 검증** (원칙 21) → `ego-browser` 스킬 최우선 사용(`ego-browser skill` 선행 로드 → 전용 `TaskSpace` + `ego-browser nodejs` 배치 → Semantic Snapshot 우선 → 수동 개입 시 `handOff()`, 종료 시 `finish()`).
+- **간결 구현·과잉 설계 억제** (버그 수정·소형 유틸·과잉 설계 정리·명시적 빠른 MVP) → `ponytail` / `ponytail-debt` (해당 작업에만 온디맨드 적용; 초단순 오타 수정은 제외, 정규 아키텍처·보안·필수 문서 3종은 코어 지침 우선).
