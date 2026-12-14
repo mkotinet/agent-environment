@@ -47,6 +47,16 @@ for CUSTOM_SKILL in markitdown-excel nas-npm-portal-deploy mobile-pwa-ui-standar
   fi
 done
 
+# 2-2. 전역 커스텀 플러그인(dev-telegram-notifier) 동기화 (시크릿 .env 제외)
+if [ -d "$HOME/.gemini/config/plugins/dev-telegram-notifier" ]; then
+  echo "    전역 플러그인 dev-telegram-notifier 동기화 중..."
+  mkdir -p "$SCRIPT_DIR/plugins/dev-telegram-notifier/scripts"
+  cp "$HOME/.gemini/config/plugins/dev-telegram-notifier/plugin.json" "$SCRIPT_DIR/plugins/dev-telegram-notifier/" 2>/dev/null || true
+  cp "$HOME/.gemini/config/plugins/dev-telegram-notifier/hooks.json" "$SCRIPT_DIR/plugins/dev-telegram-notifier/" 2>/dev/null || true
+  cp "$HOME/.gemini/config/plugins/dev-telegram-notifier/telegram-notify.env.template" "$SCRIPT_DIR/plugins/dev-telegram-notifier/" 2>/dev/null || true
+  cp "$HOME/.gemini/config/plugins/dev-telegram-notifier/scripts/notify_hook.py" "$SCRIPT_DIR/plugins/dev-telegram-notifier/scripts/" 2>/dev/null || true
+fi
+
 # 3. 설치된 스킬 목록 JSON 덤프
 echo ">> [3/5] 전역 설치 스킬 목록 갱신 중..."
 npx -y skills ls -g --json > "$SCRIPT_DIR/skills/installed-skills.json" 2>/dev/null || true

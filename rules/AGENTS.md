@@ -24,13 +24,14 @@ Synology NAS 및 모든 앱 개발·운영·배포 작업에 공통 적용되는
 - **탄력적 영구 세션 & 저장소 영속성**: 오프라인·일시 5xx 오류로 로컬 토큰을 삭제하지 않으며, 서버의 명시적 `401 Unauthorized` 수신 시에만 로그아웃 처리한다(`online` 이벤트 시 백그라운드 재동기화). 서버는 도커 영구 볼륨(`/app/data`)을 우선 감지한다.
 - **감사 로깅 & RBAC**: 로그인·회원가입·중요 작업은 클라이언트 IP(프록시 헤더 포함)·User-Agent·KST 일시와 함께 자동 로테이션 감사 로그에 기록하고, 관리자 API/UI는 대표 계정(`단민러브` 등) 권한으로 이중 보호한다.
 
-## 4. 개발 실행 워크플로우 & 지식 그래프 (원칙 11, 12, 23)
+## 4. 개발 실행 워크플로우 & 지식 그래프 (원칙 11, 12, 23, 24)
 코드 개발·수정·업데이트·디버깅 시 아래 순서를 따른다:
 1. **사전 점검**: 대상 프로젝트 `트러블슈팅.md` 선검토 + `agentmemory`(`recall`)로 과거 결정·교훈 회상. 결정/버그 해결 순간 즉시 `remember`, 사용자 교정은 `lesson`으로 승격.
 2. **코딩 규율 (`karpathy-guidelines`)**: 암묵적 가정 금지(모호하면 질문), 과잉 추상화 금지(단순함 우선), 요청 범위만 외과수술식 수정, 검증 가능한 완료 기준 수립.
 3. **코드 최적화 & 서버 부하 검토 (원칙 23)**: 모든 코드 개발·수정·업데이트 시 배포 전 반드시 **코드 효율(불필요한 루프·중복 연산·N+1 쿼리·대용량 메모리 적재·풀스캔 차단)**과 **NAS(DS1019+/DS920+) 서버 부하 영향(CPU 스파이크, 컨테이너 RAM 상한·누수, HDD/SSD 디스크 I/O·동시성 제어, 크론/배치 시간대 분산, 불필요한 고빈도 폴링 제거)**을 검토·최적화한다. 필요 시 `performance-optimization` 스킬을 로드한다.
 4. **지식 그래프 (`graphify`)**: `graphify-out/graph.json` 존재 시 raw grep 전 `query_graph`/`graphify query`, `shortest_path`, `get_node`, `wiki/index.md`를 우선 조회하고, 코드 변경 후 `graphify update .` 실행.
 5. **표준·검증 스킬 연계**: 최신 웹 표준(`modern-web-guidance`/`baseline-status`), 외부 무료 API 탐색(`public-api-lookup`), React/UI(`vercel-*`, `impeccable`), 풀스택(`agent-skills`), 완료 전 증거 기반 검증(`verification-before-completion`).
+6. **장기 개발 완료 텔레그램 자동 알림 (원칙 24)**: 프로그램 개발·수정·업데이트 작업이 **5분(300초) 이상** 소요된 경우, 작업 완료 또는 오류·한도 도달 중단(사용자 직접 취소 제외) 시 `@danmin_dl_bot`(발신 전용 `sendMessage`, Polling 충돌 방지)으로 프로젝트명·소요시간(KST)·상태·변경 요약을 자동 통지한다. 1차 집행은 전역 훅 플러그인(`~/.gemini/config/plugins/dev-telegram-notifier`, 설정 `~/.gemini/config/telegram-notify.env`)이 비동기·fail-open으로 자동 수행하며, 훅 비활성 환경에서만 에이전트가 종료 직전 수동 발송한다.
 
 ## 5. 도메인·도구별 온디맨드 스킬 매핑 (원칙 3, 5, 8, 10, 14~17, 19~21)
 아래 작업에 해당하면 **반드시 대응 스킬의 `SKILL.md`를 로드**하여 상세 표준을 적용한다:
