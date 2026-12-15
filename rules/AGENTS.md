@@ -33,11 +33,12 @@ Synology NAS 및 모든 앱 개발·운영·배포 작업에 공통 적용되는
 5. **표준·검증 스킬 연계**: 최신 웹 표준(`modern-web-guidance`/`baseline-status`), 외부 무료 API 탐색(`public-api-lookup`), React/UI(`vercel-*`, `impeccable`), 풀스택(`agent-skills`), 완료 전 증거 기반 검증(`verification-before-completion`).
 6. **장기 개발 완료 텔레그램 자동 알림 (원칙 24)**: 프로그램 개발·수정·업데이트 작업이 **5분(300초) 이상** 소요된 경우, 작업 완료 또는 오류·한도 도달 중단(사용자 직접 취소 제외) 시 `@danmin_dl_bot`(발신 전용 `sendMessage`, Polling 충돌 방지)으로 프로젝트명·소요시간(KST)·상태·변경 요약을 자동 통지한다. 1차 집행은 전역 훅 플러그인(`~/.gemini/config/plugins/dev-telegram-notifier`, 설정 `~/.gemini/config/telegram-notify.env`)이 비동기·fail-open으로 자동 수행하며, 훅 비활성 환경에서만 에이전트가 종료 직전 수동 발송한다.
 
-## 5. 도메인·도구별 온디맨드 스킬 매핑 (원칙 3, 5, 8, 10, 14~17, 19~21)
-아래 작업에 해당하면 **반드시 대응 스킬의 `SKILL.md`를 로드**하여 상세 표준을 적용한다:
+## 5. 도메인·도구별 온디맨드 스킬 및 연동 표준 (원칙 3, 5, 8, 10, 14~17, 19~21, 25)
+아래 작업에 해당하면 **반드시 대응 스킬의 `SKILL.md`를 로드**하거나 지정 연동 표준을 적용한다:
 - **NAS 배포·NPM 공인 SSL·앱 포털 등록** (원칙 3, 20) → `nas-npm-portal-deploy` (자체 서명 단독 금지, Certbot HTTP-01·`curl -v` 검증 및 `apps.danminlove.com` 등록·시드 동기화).
 - **모바일/PC 웹앱 UI·PWA·버전 갱신·바텀시트** (원칙 5, 15, 16, 17, 19) → `mobile-pwa-ui-standard`.
 - **퀴즈 선택지 셔플·게이미피케이션·과목별 랭킹** (원칙 8, 10) → `quiz-gamification-rules`.
 - **Excel/Word/PPT/PDF 문서 첨부 분석** (원칙 14) → `markitdown-excel` CLI/스킬로 선제 GFM 변환 후 분석(원시 대용량 읽기 금지).
 - **브라우저 자동화·웹 QA·로그인 세션 E2E 검증** (원칙 21) → `ego-browser` 스킬 최우선 사용(`ego-browser skill` 선행 로드 → 전용 `TaskSpace` + `ego-browser nodejs` 배치 → Semantic Snapshot 우선 → 수동 개입 시 `handOff()`, 종료 시 `finish()`).
+- **안드로이드 실기기(Galaxy Note 9) 연동·원격 제어 (원칙 25)** → **DroidPod MCP** (Tailscale Funnel Streamable HTTP + OAuth 2.0 Device Flow 자동 갱신, `danmin-ai-hub` 연동)를 표준 브릿지로 사용한다. 제어 전 `phone_global_action("wake")` + `phone_status()`(잠금 해제·접근성 활성 확인) 및 `Semaphore(1)` 직렬화를 강제하고, 상시 폴링 금지(온디맨드 호출)·다단계 조작은 온폰 `phone_script`(ES5.1 배치, 실패 시 단계별 MCP 폴백) 우선, Android 10(SDK 29) 제약(`phone_type` 불가 시 1회용 90초 TTL `no-store` `/bridge/clip/:token`, `phone_screenshot` API 30+ 제약 시 `phone_get_tree` 우선)을 준수하며, 금융·결제·인증·외부 발신·설정 변경 등 상태 변경 조작은 `@danmin_ai_hub_bot` L2 승인 게이트를 거친다.
 - **간결 구현·과잉 설계 억제** (버그 수정·소형 유틸·과잉 설계 정리·명시적 빠른 MVP) → `ponytail` / `ponytail-debt` (해당 작업에만 온디맨드 적용; 초단순 오타 수정은 제외, 정규 아키텍처·보안·필수 문서 3종은 코어 지침 우선).

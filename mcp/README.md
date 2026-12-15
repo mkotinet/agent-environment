@@ -12,6 +12,7 @@
 | **`portainer`** | Synology DS1019+ 도커 컨테이너 및 스택 운영 | 로컬 커스텀 Node.js 서버 (`servers/portainer`) | `list_containers`, `inspect_container`, `start_container`, `stop_container`, `restart_container`, `list_stacks`, `deploy_stack`, `get_container_logs` |
 | **`portainer_ds920`** | Synology DS920+ 도커 컨테이너 및 스택 운영 (HTTPS) | 로컬 커스텀 Node.js 서버 (`servers/portainer-ds920`) | `list_containers`, `inspect_container`, `start_container`, `stop_container`, `restart_container`, `list_stacks`, `deploy_stack`, `get_container_logs` |
 | **`graphify`** | 지식 그래프(Knowledge Graph) AST 기반 탐색 | `graphify-mcp` 바이너리 | `query_graph`, `get_node`, `get_neighbors`, `shortest_path`, `god_nodes`, `graph_stats` |
+| **`droidpod`** *(원격 · `danmin-ai-hub` 연동)* | Galaxy Note 9 (Android 10) 실기기 원격 제어·알림·앱 자동화 | Streamable HTTP (`https://*.ts.net/mcp`, Tailscale Funnel + OAuth 2.0 Device Flow) | `phone_status`, `phone_get_tree`, `phone_click`, `phone_type`, `phone_scroll`, `phone_global_action`, `phone_open_app`, `phone_open_url`, `phone_list_apps`, `phone_notifications`, `phone_reply_notification`, `phone_script` |
 
 ---
 
