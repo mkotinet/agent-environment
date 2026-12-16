@@ -117,19 +117,32 @@ for DOMAIN_SKILL in nas-npm-portal-deploy mobile-pwa-ui-standard quiz-gamificati
   fi
 done
 
-# 12. Tier 1 컨텍스트 예산 최적화 (기여자 전용·중복 스킬 22종 무손실 격리)
-echo ">> [12/12] Tier 1 불필요·중복 스킬 22종 skills_archived/ 무손실 격리 중..."
-mkdir -p "$HOME/.gemini/config/skills_archived"
+# 12. Tier 1 컨텍스트 예산 최적화 (기여자 전용·중복 스킬 23종 3대 경로 일괄 무손실 격리)
+echo ">> [12/12] Tier 1 불필요·중복 스킬 23종 skills_archived/ 무손실 격리 중..."
+mkdir -p "$HOME/.agents/skills_archived" "$HOME/.gemini/config/skills_archived" "$HOME/.claude/skills_archived"
 for ARCHIVE_SKILL in \
   project-coding-standards project-discipline-guides project-evals project-features \
   project-guide-validation project-guides project-maintenance project-use-cases \
   coherence-auditor dev-prompt-canary grader-replay nightly-eval-investigation \
-  public-apis \
+  public-apis test-driven-development \
   agentmemory-agents agentmemory-architecture agentmemory-config agentmemory-hooks \
   agentmemory-mcp-tools agentmemory-rest-api write-agentmemory-skill \
   humanize-kr im-not-ai; do
+  if [ -e "$HOME/.agents/skills/$ARCHIVE_SKILL" ] || [ -L "$HOME/.agents/skills/$ARCHIVE_SKILL" ]; then
+    rm -rf "$HOME/.agents/skills_archived/$ARCHIVE_SKILL"
+    mv "$HOME/.agents/skills/$ARCHIVE_SKILL" "$HOME/.agents/skills_archived/$ARCHIVE_SKILL" 2>/dev/null || true
+  fi
   if [ -e "$HOME/.gemini/config/skills/$ARCHIVE_SKILL" ] || [ -L "$HOME/.gemini/config/skills/$ARCHIVE_SKILL" ]; then
-    mv "$HOME/.gemini/config/skills/$ARCHIVE_SKILL" "$HOME/.gemini/config/skills_archived/$ARCHIVE_SKILL" 2>/dev/null || true
+    rm -rf "$HOME/.gemini/config/skills/$ARCHIVE_SKILL"
+    if [ -e "$HOME/.agents/skills_archived/$ARCHIVE_SKILL" ]; then
+      ln -sfn "../../../.agents/skills_archived/$ARCHIVE_SKILL" "$HOME/.gemini/config/skills_archived/$ARCHIVE_SKILL" 2>/dev/null || true
+    fi
+  fi
+  if [ -e "$HOME/.claude/skills/$ARCHIVE_SKILL" ] || [ -L "$HOME/.claude/skills/$ARCHIVE_SKILL" ]; then
+    rm -rf "$HOME/.claude/skills/$ARCHIVE_SKILL"
+    if [ -e "$HOME/.agents/skills_archived/$ARCHIVE_SKILL" ]; then
+      ln -sfn "../../.agents/skills_archived/$ARCHIVE_SKILL" "$HOME/.claude/skills_archived/$ARCHIVE_SKILL" 2>/dev/null || true
+    fi
   fi
 done
 
